@@ -1,29 +1,28 @@
-# pkg-rpm-template
+# pkg-rpm-camx-metadata
 
-Template repository for creating RPM package repositories for Qualcomm® Linux.
+RPM package repository for the Qualcomm Linux **camx-metadata** library.
 
-Clone this template to create a `pkg-rpm-<component>` repo for **one** RPM
-package. Your spec file and a small `sources` pointer go on a per-stream branch
-(`c10s`); the shipped GitHub Actions workflows build the RPM on every PR and
-publish it to Artifactory on demand. All build/release logic lives in the shared
-[`qualcomm-linux/qcom-rpm-utils`](https://github.com/qualcomm-linux/qcom-rpm-utils)
+This repository packages the camx-metadata camera metadata management library
+for Qualcomm Linux. Your spec file and a small `sources` pointer go on a
+per-stream branch (`c10s`); the shipped GitHub Actions workflows build the RPM
+on every PR and publish it to Artifactory on demand. All build/release logic
+lives in the shared [`qualcomm-linux/qcom-rpm-utils`](https://github.com/qualcomm-linux/qcom-rpm-utils)
 repo — the workflows here are thin callers.
 
+This repository is based on https://github.com/qualcomm-linux/pkg-rmp-template repository
+
 > [!IMPORTANT]
-> **Get all the branches — the packaging files are not on `main`.**
+> **The packaging files are on the `c10s` branch, not on `main`.**
 >
 > This repo uses one branch per distro stream: `main` holds the docs, and
-> **`c10s`** holds the spec file and `sources` you actually edit.
+> **`c10s`** holds the spec file and `sources` you edit.
 >
-> - **Creating from the template:** tick **"Include all branches"** in the *Use
->   this template* dialog. **It is off by default**, and with it off your new repo
->   gets only `main` — no `c10s`, and nothing to build.
-> - **Cloning an existing repo:** a plain `git clone` fetches every branch, but
->   leaves you on the default one. Run `git checkout c10s` to reach the packaging
->   files.
->
-> Already created a repo without the checkbox? Recover `c10s` with the snippet in
-> [step 1](#1-create-your-repo-from-this-template).
+> Clone the repo and switch to the `c10s` branch to access the packaging files:
+> ```bash
+> git clone https://github.com/qualcomm-linux/pkg-rpm-camx-metadata.git
+> cd pkg-rpm-camx-metadata
+> git checkout c10s
+> ```
 
 ---
 
@@ -42,40 +41,28 @@ architecture.
 
 ## Branch model
 
-This template follows the Fedora/CentOS **dist-git** convention: **one branch per
+This repository follows the Fedora/CentOS **dist-git** convention: **one branch per
 distro stream**, with the packaging files at that branch's root.
 
 | Branch | Role | Contents |
 |---|---|---|
-| `main` | Template + docs home. **Nothing is built here.** | This README, [docs/](docs/), community files, workflows. |
-| `c10s` | **CentOS 10 Stream package branch — where you work.** | Your `<component>.spec` + `sources` at the root, plus the workflows. |
+| `main` | Docs home. **Nothing is built here.** | This README, [docs/](docs/), community files, workflows. |
+| `c10s` | **CentOS 10 Stream package branch — where you work.** | `camx-metadata.spec` + `sources` at the root, plus the workflows. |
 
 Future streams get their own branch (`c11s`, …) off the same model, so one repo
 can carry a package for several distro versions without branching history.
 
 ---
 
-## Onboarding: step by step
+## Quick start
 
-### 1. Create your repo from this template
-Use **"Use this template" → Create a new repository**, naming it
-`pkg-rpm-<component>` (e.g. `pkg-rpm-audio`).
+### 1. Clone the repository
 
-> **Tick "Include all branches"** (see the note at the top — it is off by
-> default). If you already created the repo without it, recover `c10s` from the
-> template:
-> ```bash
-> git remote add template https://github.com/qualcomm-linux/pkg-rpm-template.git
-> git fetch template c10s
-> git push -u origin refs/remotes/template/c10s:refs/heads/c10s
-> git remote remove template
-> ```
-
-Clone it and switch to the package branch:
+Clone the repository and switch to the package branch:
 
 ```bash
-git clone https://github.com/qualcomm-linux/pkg-rpm-<component>.git
-cd pkg-rpm-<component>
+git clone https://github.com/qualcomm-linux/pkg-rpm-camx-metadata.git
+cd pkg-rpm-camx-metadata
 git checkout c10s
 ```
 
@@ -98,7 +85,6 @@ already grant `packages: read` (keep it if you edit them), but the repo must
 also be **authorized on the `rpm-builder` package itself** — This should be added by default. If not, ask your org admin
 to add the repo to that package's access list.
 
-
 **Environment.**
 
 | Name | Kind | Purpose |
@@ -112,57 +98,33 @@ pass, and block force-pushes and deletions.
 **Additional settings.** Enable **"Automatically delete head branches"** so
 merged PR branches are cleaned up.
 
-**Customize this README and the docs for your package.** This README ships with
-template placeholders. After creating your repo, replace `pkg-rpm-<component>`,
-`<component>.spec`, and the onboarding examples with your package's real names,
-and trim anything that doesn't apply so the README describes *your* package
-rather than the template.
+### 3. Package files on the `c10s` branch
 
-### 3. Add your package files on the `c10s` branch
-
-The starter files are already at the root of `c10s`, carrying a `.example`
-suffix. Rename them:
-
-```bash
-git checkout c10s
-git mv mypackage.spec.example <component>.spec
-git mv sources.example sources
-```
-
-The suffix exists so the build's single-`*.spec` glob ignores the skeleton until
-you rename it — otherwise your first PR would fail with `Multiple spec files`.
-After the rename the branch root holds:
+The package files are already configured on the `c10s` branch:
 
 ```
-<component>.spec     # exactly one RPM spec file
-sources              # checksum + filename of each source tarball
+camx-metadata.spec   # RPM spec file
+sources              # checksum + filename of the source tarball
 ```
 
-- **`<component>.spec`** — your RPM spec. Its `Source0:`/`SourceN:` must be a
-  real, fetchable URL whose **filename matches the `sources` entry** (use
-  `%{name}`/`%{version}` macros, and the `#/` rename trick when the URL basename
-  differs). Example:
-  ```
-  Source0: https://github.com/<org>/<proj>/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-  ```
-- **`sources`** — one line per tarball, in `sha512sum --tag` (dist-git) format.
-  **The tarball is never committed to git.** Generate the line with:
+- **`camx-metadata.spec`** — the RPM spec for camx-metadata. The `Source0:` URL
+  points to the upstream GitHub release tarball.
+- **`sources`** — contains the SHA512 checksum of the source tarball in
+  `sha512sum --tag` (dist-git) format. To update for a new version:
   ```bash
-  sha512sum --tag <component>-1.0.tar.gz > sources
-  ```
-  which yields:
-  ```
-  SHA512 (mycomponent-1.0.tar.gz) = 3a7bd3e2360a3d29eea436fcfb7e44c735d117c...
+  sha512sum --tag camx-metadata-<newversion>.tar.gz > sources
   ```
 
 ### 4. Open a PR
-Commit the spec + `sources` and open a PR **against `c10s`**. `build-on-pr`
-fetches the tarball (from the cache, or from the spec's `Source` URL on a cache
-miss), verifies its checksum, and builds the RPM(s). Download the built RPMs from
-the run's **Artifacts**; the package list is in the run **Summary**.
+
+Commit the spec + `sources` and open a PR **against `c10s`**. The `build-on-pr`
+workflow fetches the tarball (from the cache, or from the spec's `Source` URL on
+a cache miss), verifies its checksum, and builds the RPM(s). Download the built
+RPMs from the run's **Artifacts**; the package list is in the run **Summary**.
 
 ### 5. Release (publish to Artifactory)
-After merge, go to **Actions → Release → Run workflow** and select the `c10s`
+
+After merge, go to **Actions → pkg-release → Run workflow** and select the `c10s`
 branch:
 - Choose the **`publish-target`**: `staging` (the default) or `prod`.
 - A reviewer approves the `pkg-release-approval` gate.
@@ -174,10 +136,10 @@ branch:
 
 This is the everyday workflow — **two edits on `c10s`, no tarball in git**:
 
-1. Bump `Version:` in the spec (and the `Source0:` URL if its path changed).
+1. Bump `Version:` in `camx-metadata.spec` (and the `Source0:` URL if its path changed).
 2. Recompute the checksum for the new tarball:
    ```bash
-   sha512sum --tag <component>-<newversion>.tar.gz > sources
+   sha512sum --tag camx-metadata-<newversion>.tar.gz > sources
    ```
 3. Commit the spec + `sources`, open a PR (build verifies it), merge, then run
    **Release**. The first release fetches the new upstream tarball, verifies it,
@@ -200,15 +162,14 @@ lives in Artifactory, content-addressed by that checksum.
 
 Published layout in Artifactory (defaults):
 ```
-qualcomm-rpm-repo/centos/10/os/aarch64/<pkg>-<ver>.aarch64.rpm
-qualcomm-rpm-repo/centos/10/os/noarch/<pkg>-<ver>.noarch.rpm
-qualcomm-rpm-repo/centos/10/os/SRPMS/<pkg>-<ver>.src.rpm
+qualcomm-rpm-repo/centos/10/os/aarch64/libcamx-metadata-<ver>.aarch64.rpm
+qualcomm-rpm-repo/centos/10/os/aarch64/libcamx-metadata-devel-<ver>.aarch64.rpm
+qualcomm-rpm-repo/centos/10/os/SRPMS/camx-metadata-<ver>.src.rpm
 ```
 
 RPMs are published under `centos/10/os/` split by architecture: arch-specific
-binary RPMs land in `aarch64/`, architecture-independent ones in `noarch/`, and
-source RPMs in `SRPMS/`. Artifactory's YUM indexer writes the `repodata/` under
-each arch directory.
+binary RPMs land in `aarch64/`, and source RPMs in `SRPMS/`. Artifactory's YUM
+indexer writes the `repodata/` under each arch directory.
 
 ---
 
@@ -225,7 +186,6 @@ each arch directory.
 _Need token or `rpm-builder` access? Contact your org admin._
 
 ---
-
 
 ## License
 
