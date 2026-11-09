@@ -1,0 +1,59 @@
+From 60f840812b5c0c410aa879593dda5d86dd3a6060 Mon Sep 17 00:00:00 2001
+From: Stoyan Kushlev <skushlev@qti.qualcomm.com>
+Date: Fri, 11 Dec 2026 15:54:02 +0200
+Subject: [PATCH] Camera: Update CMakeList for Debian/CentOS support
+
+On Linux embedded the libcamx-metadata library and
+package config need to be provided in lib, but on
+Debian/CentOS we need to provide them in the lib64
+
+Change the install path based on the CMAKE_INSTALL_LIBDIR
+to support diffrent platforms
+
+Signed-off-by: Stoyan Kushlev <skushlev@qti.qualcomm.com>
+---
+ CMakeLists.txt      | 17 ++++++++++++++---
+ camx_metadata.pc.in |  2 +-
+ 2 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8bb2cdd..36a69f2 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -33,6 +33,17 @@ set_target_properties(camx_metadata PROPERTIES
+     OUTPUT_NAME "camx_metadata"
+ )
+ 
+-install(TARGETS camx_metadata DESTINATION lib)
+-install(DIRECTORY camera/include/system DESTINATION include)
+-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/camx_metadata.pc DESTINATION lib/pkgconfig)
++install(TARGETS
++  camx_metadata
++  DESTINATION
++  ${CMAKE_INSTALL_LIBDIR})
++
++install(DIRECTORY
++  camera/include/system
++  DESTINATION
++  include)
++
++install(FILES
++  ${CMAKE_CURRENT_BINARY_DIR}/camx_metadata.pc
++  DESTINATION
++  ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+diff --git a/camx_metadata.pc.in b/camx_metadata.pc.in
+index f94580a..7393794 100644
+--- a/camx_metadata.pc.in
++++ b/camx_metadata.pc.in
+@@ -3,7 +3,7 @@
+ 
+ prefix=@CMAKE_INSTALL_PREFIX@
+ exec_prefix=${prefix}
+-libdir=${exec_prefix}/lib
++libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+ includedir=${prefix}/include/system
+ 
+ Name: camx_metadata
+-- 
+2.43.0
+
