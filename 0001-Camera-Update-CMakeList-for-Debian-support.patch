@@ -1,0 +1,40 @@
+From 7822ccfa8721edda0996be29a7322ded045b8056 Mon Sep 17 00:00:00 2001
+From: Stoyan Kushlev <skushlev@qti.qualcomm.com>
+Date: Fri, 4 Dec 2026 08:31:18 +0200
+Subject: [PATCH] Camera: Update CMakeList for Debian support
+
+On Linux embedded the libcamx-metadata library
+and package config need to be provided in lib,
+but on Debian we need to provide them in lib64
+
+Add lib64 install in the CMakeList to support
+both platform
+
+Upstream-Status: Pending
+Signed-off-by: Stoyan Kushlev <skushlev@qti.qualcomm.com>
+---
+ CMakeLists.txt | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8bb2cdd..cb620ae 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -33,6 +33,12 @@ set_target_properties(camx_metadata PROPERTIES
+     OUTPUT_NAME "camx_metadata"
+ )
+ 
+-install(TARGETS camx_metadata DESTINATION lib)
++#Install library and package confing in lib for linux embeded
++#install(TARGETS camx_metadata DESTINATION lib)
++#install(FILES ${CMAKE_CURRENT_BINARY_DIR}/camx_metadata.pc DESTINATION lib/pkgconfig)
++
++#Install library and package confing in lib for Debian and Ubuntu
++install(TARGETS camx_metadata DESTINATION lib64)
++install(FILES ${CMAKE_CURRENT_BINARY_DIR}/camx_metadata.pc DESTINATION lib64/pkgconfig)
++
+ install(DIRECTORY camera/include/system DESTINATION include)
+-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/camx_metadata.pc DESTINATION lib/pkgconfig)
+-- 
+2.34.1
+

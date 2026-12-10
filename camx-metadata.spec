@@ -10,6 +10,8 @@ License:        BSD-3-Clause-Clear
 URL:            https://github.com/qualcomm-linux/camx-metadata
 Source0:        %{url}/archive/refs/tags/v%{version}/camx-metadata-%{version}.tar.gz
 
+Patch0:         0001-Camera-Update-CMakeList-for-Debian-support.patch
+
 ExclusiveArch:  aarch64
 
 BuildRequires:  gcc-c++
