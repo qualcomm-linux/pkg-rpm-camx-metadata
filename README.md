@@ -35,53 +35,6 @@ to CI until you rename it — otherwise a fresh repo's first PR would fail with
 
 ---
 
-## Getting started
-
-### 1. Rename the starter files
-
-```bash
-git mv mypackage.spec.example <your-component>.spec
-git mv sources.example sources
-```
-
-### 2. Edit the spec
-
-Set `Name:`, `Version:`, `Summary:`, `License:`, the build/install sections, and
-`%files`. `Source0:` must be a real, fetchable URL whose **filename matches the
-`sources` entry**:
-
-```
-Source0: https://github.com/<org>/<proj>/archive/refs/tags/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-```
-
-### 3. Record the tarball checksum
-
-**The tarball is never committed to git.** Only its checksum is:
-
-```bash
-sha512sum --tag <your-component>-1.0.tar.gz > sources
-```
-
-which yields a line like:
-
-```
-SHA512 (mycomponent-1.0.tar.gz) = 3a7bd3e2360a3d29eea436fcfb7e44c735d117c...
-```
-
-### 4. Open a PR against this branch
-
-`build-on-pr` fetches the tarball (from the lookaside cache, or from the spec's
-`Source` URL on a cache miss), verifies the checksum, and builds the RPM(s).
-Download them from the run's **Artifacts**.
-
-
-### 5. Release
-
-**Actions → Release → Run workflow**, selecting this branch. A reviewer approves
-the `pkg-release-approval` gate, then the RPM(s) publish to Artifactory.
-
----
-
 ## Updating the version
 
 Two edits, every time:
